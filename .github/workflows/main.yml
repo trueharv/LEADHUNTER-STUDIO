@@ -1,4 +1,3 @@
-
 name: Build LEADHUNTER APK
 
 on:
@@ -12,22 +11,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract Android project
-        run: |
-          ZIP=$(find . -maxdepth 1 -type f -iname "*.zip" | head -n 1)
-          if [ -z "$ZIP" ]; then
-            echo "Project ZIP not found"
-            exit 1
-          fi
-          mkdir project
-          unzip "$ZIP" -d project
-          ROOT=$(find project -name settings.gradle.kts -o -name settings.gradle | head -n 1 | xargs dirname)
-          if [ -z "$ROOT" ]; then
-            echo "Gradle project not found"
-            exit 1
-          fi
-          echo "PROJECT_DIR=$ROOT" >> "$GITHUB_ENV"
-
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -38,18 +21,13 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Fix JVM compatibility
-        run: |
-          FILE="$PROJECT_DIR/app/build.gradle.kts"
-          sed -i 's/JavaVersion.VERSION_1_8/JavaVersion.VERSION_17/g' "$FILE"
-          sed -i 's/jvmTarget = "1.8"/jvmTarget = "17"/g' "$FILE"
+
       - name: Build APK
         run: |
-          cd "$PROJECT_DIR"
           gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: LEADHUNTER-APK
-          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/*.apk
