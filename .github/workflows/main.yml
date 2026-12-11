@@ -38,7 +38,11 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-
+      - name: Fix JVM compatibility
+        run: |
+          FILE="$PROJECT_DIR/app/build.gradle.kts"
+          sed -i 's/JavaVersion.VERSION_1_8/JavaVersion.VERSION_17/g' "$FILE"
+          sed -i 's/jvmTarget = "1.8"/jvmTarget = "17"/g' "$FILE"
       - name: Build APK
         run: |
           cd "$PROJECT_DIR"
